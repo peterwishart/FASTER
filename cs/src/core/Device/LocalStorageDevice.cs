@@ -495,7 +495,7 @@ namespace FASTER.core
             /* Get true physical sector size if we want to use it - commented for now as we prefer to use logical sector size (smaller) */
 
             /*
-            SafeFileHandle safeFileHandle = CreateHandle(0, true, true, false, 0, filename + ".tmp");
+            SafeFileHandle safeFileHandle = CreateHandle(0, true, true, false, 0, filename + ".tmp", IntPtr.Zero);
             if (!safeFileHandle.IsInvalid)
             {
                 if (Native32.GetFileInformationByHandleEx(safeFileHandle, Native32.FILE_INFO_BY_HANDLE_CLASS.FileStorageInfo, out Native32.FILE_STORAGE_INFO info, (uint)sizeof(Native32.FILE_STORAGE_INFO)))
@@ -507,10 +507,11 @@ namespace FASTER.core
             if (sectorSize > 0) return sectorSize;
             Debug.WriteLine($"Unable to retrieve sector size information for temporary handle {filename + ".tmp"}, trying disk level information");
             */
-
-            if (!Native32.GetDiskFreeSpace(filename.Substring(0, 3), out _, out sectorSize, out _, out _))
+            
+            var rootPath = Path.GetPathRoot(Path.GetFullPath(filename));
+            if (!Native32.GetDiskFreeSpace(rootPath, out _, out sectorSize, out _, out _))
             {
-                Debug.WriteLine("Unable to retrieve information for disk " + filename.Substring(0, 3) + " - check if the disk is available and you have specified the full path with drive name. Assuming sector size of 512 bytes.");
+                Debug.WriteLine("Unable to retrieve information for disk " + rootPath + " - check if the disk is available and you have specified the full path with drive name. Assuming sector size of 512 bytes.");
                 sectorSize = 512;
             }
             return sectorSize;
